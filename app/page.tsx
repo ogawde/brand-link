@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import BrandCard from '@/components/BrandCard'; // Import our new component
+import BrandCard from '@/components/BrandCard';
 import Image from 'next/image';
 
 // The Brand type should match the one in BrandCard.tsx and our API response
@@ -11,7 +11,62 @@ type Brand = {
   description: string;
   vibeMatch: string;
   tags: string[];
+  websiteUrl: string; 
 };
+
+// Custom loader component that matches the design
+const CustomLoader = () => (
+  <div className="flex flex-col items-center justify-center py-16">
+    <div className="relative">
+      {/* Main spinning ring */}
+      <div className="w-16 h-16 border-4 border-indigo-200 rounded-full animate-spin">
+        <div className="w-16 h-16 border-4 border-transparent border-t-indigo-600 rounded-full animate-spin"></div>
+      </div>
+      
+      {/* Inner gradient circle */}
+      <div className="absolute inset-2 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-full animate-pulse"></div>
+      
+      {/* Center dot */}
+      <div className="absolute inset-6 bg-white rounded-full"></div>
+    </div>
+    
+    <div className="mt-6 text-center">
+      <h3 className="text-xl font-semibold text-gray-800 mb-2">Analyzing your vibe...</h3>
+      <p className="text-gray-600">Finding brands that match your taste</p>
+    </div>
+    
+    {/* Animated dots */}
+    <div className="flex space-x-1 mt-4">
+      <div className="w-2 h-2 bg-indigo-600 rounded-full animate-bounce"></div>
+      <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+      <div className="w-2 h-2 bg-pink-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+    </div>
+  </div>
+);
+
+// Loading skeleton component
+const LoadingSkeleton = () => (
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {[1, 2, 3, 4, 5, 6].map((i) => (
+      <div key={i} className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg overflow-hidden animate-pulse">
+        <div className="h-32 bg-gray-200"></div>
+        <div className="p-4">
+          <div className="h-6 bg-gray-200 rounded mb-2"></div>
+          <div className="h-4 bg-gray-200 rounded mb-3 w-3/4"></div>
+          <div className="space-y-1 mb-3">
+            <div className="h-3 bg-gray-200 rounded"></div>
+            <div className="h-3 bg-gray-200 rounded w-5/6"></div>
+          </div>
+          <div className="flex gap-1">
+            <div className="h-5 bg-gray-200 rounded-full w-12"></div>
+            <div className="h-5 bg-gray-200 rounded-full w-16"></div>
+            <div className="h-5 bg-gray-200 rounded-full w-10"></div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 export default function Home() {
   const [query, setQuery] = useState<string>('');
@@ -48,45 +103,116 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-6 sm:p-12 bg-gray-50">
-      <div className="w-full max-w-2xl text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold text-gray-800 tracking-tight">
-          TasteLink 🔗
-        </h1>
-        <p className="text-lg text-gray-600 mt-4">
-          Tell me something you love — an artist, a movie, a book — and I'll find brands that match your vibe.
-        </p>
+    <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      {/* Header Section */}
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/10 to-purple-600/10"></div>
+        <div className="relative px-6 py-16 sm:px-12 sm:py-24">
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="mb-8">
+              <h1 className="text-5xl sm:text-7xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent tracking-tight">
+                BrandLink 🔗
+              </h1>
+            </div>
+            <p className="text-xl sm:text-2xl text-gray-700 leading-relaxed max-w-3xl mx-auto">
+              Tell me something you love — an artist, a movie, a book — and I'll find brands that match your vibe.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <div className="flex items-center gap-2 text-sm text-gray-600 bg-white/70 backdrop-blur-sm px-4 py-2 rounded-full">
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                AI-powered brand discovery
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="w-full max-w-2xl mt-8 sticky top-6 z-10 bg-gray-50/80 backdrop-blur-sm p-4 rounded-xl shadow-sm">
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g., Blade Runner 2049, Frank Ocean..."
-            className="flex-grow rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3"
-            disabled={isLoading}
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Analyzing...' : 'Discover'}
-          </button>
-        </form>
+      {/* Search Section */}
+      <div className="px-6 sm:px-12 -mt-8 relative z-10">
+        <div className="mx-auto max-w-2xl">
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="relative">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="e.g., Blade Runner 2049, Frank Ocean, The Great Gatsby..."
+                  className="w-full rounded-xl border-0 bg-white/50 backdrop-blur-sm text-gray-900 placeholder-gray-500 shadow-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white p-4 text-lg transition-all duration-200"
+                  disabled={isLoading}
+                />
+                <div className="absolute inset-y-0 right-0 flex items-center pr-4">
+                  <div className="w-5 h-5 border-2 border-gray-300 border-t-indigo-600 rounded-full animate-spin opacity-0 transition-opacity duration-200" 
+                       style={{ opacity: isLoading ? 1 : 0 }}></div>
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full sm:w-auto sm:float-right bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                disabled={isLoading || !query.trim()}
+              >
+                {isLoading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Analyzing your vibe...
+                  </span>
+                ) : (
+                  'Discover Brands'
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-8 w-full max-w-2xl">
-        {error && <p className="text-red-500 text-center">{error}</p>}
-        
-        {/* --- FINAL UI LOGIC --- */}
-        {/* Map over the 'results' array and render a BrandCard for each item */}
-        <div className="space-y-6">
-          {results.map((brand) => (
-            <BrandCard key={brand.name} brand={brand} />
-          ))}
+      {/* Results Section */}
+      <div className="px-6 sm:px-12 py-12">
+        <div className="mx-auto max-w-7xl">
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-6 mb-8">
+              <div className="flex items-center gap-3">
+                <div className="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center">
+                  <span className="text-red-600 text-sm">!</span>
+                </div>
+                <p className="text-red-800 font-medium">{error}</p>
+              </div>
+            </div>
+          )}
+          
+          {isLoading && <CustomLoader />}
+          
+          {!isLoading && results.length > 0 && (
+            <div className="space-y-8">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                  Found {results.length} brand{results.length !== 1 ? 's' : ''} for you
+                </h2>
+                <p className="text-gray-600">Based on your love for "{query}"</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {results.slice(0, 6).map((brand) => (
+                  <BrandCard key={brand.name} brand={brand} />
+                ))}
+              </div>
+              {results.length > 6 && (
+                <div className="text-center pt-4">
+                  <p className="text-gray-600 text-sm">
+                    Showing 6 of {results.length} brands
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          
+          {!isLoading && results.length === 0 && !error && query && (
+            <div className="text-center py-16">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-gray-400 text-2xl">🔍</span>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">No brands found</h3>
+              <p className="text-gray-600">Try a different search term or be more specific</p>
+            </div>
+          )}
         </div>
       </div>
     </main>

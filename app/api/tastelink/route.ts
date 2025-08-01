@@ -1,16 +1,14 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-// A helper type for our enriched brand data
 type Brand = {
   name: string;
   imageUrl: string;
   description: string;
   vibeMatch: string;
   tags: string[];
+  websiteUrl: string;
 };
-
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +22,7 @@ export async function POST(req: Request) {
     // --- 1. QLOO SEARCH API ---
     const searchParams = new URLSearchParams({
       query: query,
-      take: '2', // Ask for 2 results as required by the API
+      take: '2',
     });
     const searchUrl = `https://hackathon.api.qloo.com/search?${searchParams}`;
 
@@ -62,29 +60,49 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: `Found "${query}" but no associated brands found.` }, { status: 404 });
     }
 
-    // --- 3. GEMINI ENRICHMENT ---
+    // --- 3. BATCH ENRICHMENT WITH GEMINI ---
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
     const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash-latest' });
 
-    const enrichedBrands: Brand[] = await Promise.all(
-      brandsFromQloo.map(async (brand: any) => {
-        const prompt = `A person is a fan of "${query}". A recommended brand for them is "${brand.name}", which is described as "${brand.properties.short_description}". In one creative, compelling sentence, explain why this brand is a perfect match for this person's vibe.`;
-        
-        await sleep(200); // Small delay between Gemini calls
-        const result = await model.generateContent(prompt);
-        const vibeMatch = result.response.text();
+    // Create a simplified list of brands for the prompt
+    const brandsToEnrich = brandsFromQloo.map((brand: any) => ({
+      name: brand.name,
+      description: brand.properties.short_description || 'A popular brand.',
+    }));
 
+    const batchPrompt = `A person is a fan of "${query}". For each brand in the following JSON array, add a new key called "vibeMatch" with a creative, one-sentence explanation of why it's a perfect match for this person's vibe. Respond with ONLY the updated, valid JSON array.
+
+    Input:
+    ${JSON.stringify(brandsToEnrich, null, 2)}
+    `;
+
+    const result = await model.generateContent(batchPrompt);
+    const textResponse = result.response.text();
+    
+    // Clean the response to ensure it's valid JSON
+    const cleanedJsonString = textResponse.replace(/```json\n|```/g, '').trim();
+    
+    let enrichedData: { name: string, vibeMatch: string }[] = [];
+    try {
+        enrichedData = JSON.parse(cleanedJsonString);
+    } catch (e) {
+        throw new Error("Failed to parse Gemini's JSON response.");
+    }
+
+    // Merge the original Qloo data with the new Gemini data
+    const finalBrands: Brand[] = brandsFromQloo.map((brand: any) => {
+        const geminiEnrichment = enrichedData.find(e => e.name === brand.name);
         return {
           name: brand.name,
           imageUrl: brand.properties.image?.url || '',
           description: brand.properties.short_description || 'No description available.',
-          vibeMatch: vibeMatch.trim(),
+          vibeMatch: geminiEnrichment?.vibeMatch || 'A great match for your taste!',
           tags: brand.tags.map((tag: any) => tag.name),
-        };
-      })
-    );
+          websiteUrl: brand.properties.official_site || '',
+        }
+    });
 
-    return NextResponse.json({ brands: enrichedBrands });
+    return NextResponse.json({ brands: finalBrands });
 
   } catch (error: any) {
     console.error('❌ SERVER-SIDE ERROR in /api/tastelink:', error.message);
