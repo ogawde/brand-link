@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BrandLink 🔗
 
-## Getting Started
+**BrandLink is a smart discovery engine that connects your unique cultural tastes—like favorite movies and artists—to brands that match your vibe.**
 
-First, run the development server:
+This project was built for the Qloo Global Hackathon.
 
+---
+
+### Demo Video
+
+*(Link to your YouTube demo video here)*
+
+---
+
+### ✨ Features
+
+* **Taste-Based Discovery:** Go beyond simple keywords. Search for any cultural entity (movie, artist, book) to find related brands.
+* **AI-Powered Narrative:** Each recommendation is enriched with a creative explanation from Google's Gemini API, detailing *why* the brand is a perfect match for your vibe.
+* **Visual Confirmation:** The app displays an image of the entity you searched for, confirming it understood your query before showing recommendations.
+* **Rich Brand Cards:** Results are displayed with brand logos, descriptions, and relevant tags, all sourced from the Qloo API.
+* **Direct Exploration:** Clickable brand cards take you directly to the brand's website.
+
+---
+
+### 🛠️ Tech Stack
+
+* **Framework:** Next.js (App Router)
+* **Language:** TypeScript
+* **Styling:** Tailwind CSS
+* **Cultural Data API:** Qloo Taste AI™ API
+* **Generative AI:** Google Gemini API
+* **Deployment:** Vercel
+
+---
+
+### ⚙️ How It Works
+
+The application follows a simple but powerful data flow:
+
+1.  **User Input:** A user enters a query (e.g., "Blade Runner 2049").
+2.  **Qloo Search:** The backend hits the Qloo `/search` endpoint to find the official entity ID for the query.
+3.  **Qloo Insights:** This entity ID is used to call the Qloo `/v2/insights` endpoint to get a list of culturally correlated brands.
+4.  **Gemini Enrichment:** The list of brands is sent to the Gemini API in a single batch request, which generates a creative "vibe match" sentence for each one.
+5.  **UI Render:** The final, enriched data is sent to the frontend and displayed in a series of interactive brand cards.
+
+---
+
+### 🚀 Getting Started
+
+To run this project locally, follow these steps:
+
+#### **1. Clone the repository**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git clone [https://github.com/your-username/brandlink.git](https://github.com/your-username/brandlink.git)
+cd brandlink

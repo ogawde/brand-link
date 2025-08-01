@@ -1,6 +1,5 @@
 import Image from 'next/image';
 
-// Define the shape of the data this component expects
 type Brand = {
   name: string;
   imageUrl: string;
@@ -10,7 +9,6 @@ type Brand = {
   websiteUrl: string; 
 };
 
-// The props for our component
 type BrandCardProps = {
   brand: Brand;
 };
@@ -18,7 +16,6 @@ type BrandCardProps = {
 export default function BrandCard({ brand }: BrandCardProps) {
     const cardContent = (
       <div className="group bg-white/90 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 border border-white/20 h-full">
-        {/* Image Section */}
         {brand.imageUrl && (
           <div className="relative h-32 w-full bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent z-10"></div>
@@ -31,26 +28,21 @@ export default function BrandCard({ brand }: BrandCardProps) {
           </div>
         )}
         
-        {/* Content Section */}
         <div className="p-4">
-          {/* Brand Name */}
           <h2 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-indigo-600 transition-colors duration-300 line-clamp-1">
             {brand.name}
           </h2>
           
-          {/* Vibe Match Quote */}
           <div className="mb-3 p-2 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border-l-2 border-indigo-400">
             <p className="text-sm text-indigo-700 font-medium italic leading-tight line-clamp-2">
               "{brand.vibeMatch}"
             </p>
           </div>
           
-          {/* Description */}
           <p className="text-gray-600 leading-tight mb-3 text-sm line-clamp-2">
             {brand.description}
           </p>
           
-          {/* Tags */}
           <div className="flex flex-wrap gap-1 mb-3">
             {brand.tags.slice(0, 3).map((tag) => (
               <span 
@@ -67,7 +59,6 @@ export default function BrandCard({ brand }: BrandCardProps) {
             )}
           </div>
           
-          {/* Visit Website Button */}
           {brand.websiteUrl && (
             <div className="pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
@@ -82,12 +73,10 @@ export default function BrandCard({ brand }: BrandCardProps) {
           )}
         </div>
         
-        {/* Hover Effect Overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/0 to-purple-600/0 group-hover:from-indigo-600/5 group-hover:to-purple-600/5 transition-all duration-300 rounded-xl pointer-events-none"></div>
       </div>
     );
   
-    // If a website URL exists, wrap the card in a link. Otherwise, just show the card.
     return brand.websiteUrl ? (
       <a 
         href={brand.websiteUrl} 

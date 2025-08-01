@@ -4,7 +4,6 @@ import { useState } from 'react';
 import BrandCard from '@/components/BrandCard';
 import Image from 'next/image';
 
-// The Brand type should match the one in BrandCard.tsx and our API response
 type Brand = {
   name: string;
   imageUrl: string;
@@ -14,28 +13,24 @@ type Brand = {
   websiteUrl: string; 
 };
 
-// Custom loader component that matches the design
+type SearchedEntity = {
+  name: string;
+  imageUrl: string;
+};
+
 const CustomLoader = () => (
   <div className="flex flex-col items-center justify-center py-16">
     <div className="relative">
-      {/* Main spinning ring */}
       <div className="w-16 h-16 border-4 border-indigo-200 rounded-full animate-spin">
         <div className="w-16 h-16 border-4 border-transparent border-t-indigo-600 rounded-full animate-spin"></div>
       </div>
-      
-      {/* Inner gradient circle */}
       <div className="absolute inset-2 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-full animate-pulse"></div>
-      
-      {/* Center dot */}
       <div className="absolute inset-6 bg-white rounded-full"></div>
     </div>
-    
     <div className="mt-6 text-center">
       <h3 className="text-xl font-semibold text-gray-800 mb-2">Analyzing your vibe...</h3>
       <p className="text-gray-600">Finding brands that match your taste</p>
     </div>
-    
-    {/* Animated dots */}
     <div className="flex space-x-1 mt-4">
       <div className="w-2 h-2 bg-indigo-600 rounded-full animate-bounce"></div>
       <div className="w-2 h-2 bg-purple-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
@@ -44,7 +39,6 @@ const CustomLoader = () => (
   </div>
 );
 
-// Loading skeleton component
 const LoadingSkeleton = () => (
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
     {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -73,13 +67,15 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [results, setResults] = useState<Brand[]>([]);
   const [error, setError] = useState<string | null>(null);
+  
+  const [searchedEntity, setSearchedEntity] = useState<SearchedEntity | null>(null);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
     setError(null);
     setResults([]);
-
+    setSearchedEntity(null);
     try {
       const response = await fetch('/api/tastelink', {
         method: 'POST',
@@ -92,7 +88,8 @@ export default function Home() {
       if (!response.ok) {
         throw new Error(data.message || 'Something went wrong. Please try again.');
       }
-
+    
+      setSearchedEntity(data.searchedEntity);
       setResults(data.brands);
 
     } catch (err: any) {
@@ -104,7 +101,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* Header Section */}
+     
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/10 to-purple-600/10"></div>
         <div className="relative px-6 py-16 sm:px-12 sm:py-24">
@@ -127,7 +124,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Search Section */}
       <div className="px-6 sm:px-12 -mt-8 relative z-10">
         <div className="mx-auto max-w-2xl">
           <div className="bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl border border-white/20 p-6 sm:p-8">
@@ -165,7 +161,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Results Section */}
+    
       <div className="px-6 sm:px-12 py-12">
         <div className="mx-auto max-w-7xl">
           {error && (
@@ -181,6 +177,27 @@ export default function Home() {
           
           {isLoading && <CustomLoader />}
           
+          
+          {!isLoading && searchedEntity && (
+            <div className="mb-8 text-center">
+              <div className="inline-block p-6 border rounded-2xl bg-white/70 backdrop-blur-sm shadow-lg">
+                {searchedEntity.imageUrl && (
+                  <div className="relative h-32 w-48 mx-auto rounded-lg overflow-hidden mb-4">
+                    <Image
+                      src={searchedEntity.imageUrl}
+                      alt={`Image for ${searchedEntity.name}`}
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+                <p className="text-lg font-semibold text-gray-800">
+                  Recommendations for <span className="font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">{searchedEntity.name}</span>
+                </p>
+              </div>
+            </div>
+          )}
+
           {!isLoading && results.length > 0 && (
             <div className="space-y-8">
               <div className="text-center">
@@ -204,13 +221,13 @@ export default function Home() {
             </div>
           )}
           
-          {!isLoading && results.length === 0 && !error && query && (
+          {!isLoading && results.length === 0 && !error && searchedEntity && (
             <div className="text-center py-16">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-gray-400 text-2xl">🔍</span>
+                <span className="text-gray-400 text-2xl">🧐</span>
               </div>
               <h3 className="text-xl font-semibold text-gray-800 mb-2">No brands found</h3>
-              <p className="text-gray-600">Try a different search term or be more specific</p>
+              <p className="text-gray-600">We found "{searchedEntity.name}" but couldn't find any matching brands.</p>
             </div>
           )}
         </div>
